@@ -11,40 +11,50 @@ import (
 
 type Card interface {
 	IsCard()
-	GetID() string
+	GetID() uint
+	GetCode() string
 	GetName() string
 	GetCost() int32
 	GetInkwell() bool
 	GetInk() Ink
 	GetClassifications() []Classification
+	GetAbilities() []*Ability
 	GetRarity() Rarity
 	GetSet() int32
-	GetNumber() int32
+	GetNumber() string
+}
+
+type AbilitiesFilter struct {
+	Ids     []uint   `json:"ids,omitempty"`
+	Names   []string `json:"names,omitempty"`
+	Effects []string `json:"effects,omitempty"`
+	Keyword *bool    `json:"keyword,omitempty"`
 }
 
 type Ability struct {
-	ID          string `json:"id"`
-	Name        string `json:"name"`
-	Description string `json:"description"`
-	Common      bool   `json:"common"`
+	ID      uint    `json:"id"`
+	Name    *string `json:"name,omitempty"`
+	Effect  string  `json:"effect"`
+	Keyword bool    `json:"keyword"`
 }
 
 type Action struct {
-	ID               string           `json:"id"`
-	Name             string           `json:"name"`
-	Cost             int32            `json:"cost"`
-	Inkwell          bool             `json:"inkwell"`
-	Ink              Ink              `json:"ink"`
-	Classifications  []Classification `json:"classifications"`
-	Rarity           Rarity           `json:"rarity"`
-	Set              int32            `json:"set"`
-	Number           int32            `json:"number"`
-	Description      string           `json:"description"`
-	SingTogetherCost *int32           `json:"singTogetherCost,omitempty"`
+	ID              uint             `json:"id"`
+	Code            string           `json:"code"`
+	Name            string           `json:"name"`
+	Cost            int32            `json:"cost"`
+	Inkwell         bool             `json:"inkwell"`
+	Ink             Ink              `json:"ink"`
+	Classifications []Classification `json:"classifications"`
+	Abilities       []*Ability       `json:"abilities,omitempty"`
+	Rarity          Rarity           `json:"rarity"`
+	Set             int32            `json:"set"`
+	Number          string           `json:"number"`
 }
 
 func (Action) IsCard()               {}
-func (this Action) GetID() string    { return this.ID }
+func (this Action) GetID() uint      { return this.ID }
+func (this Action) GetCode() string  { return this.Code }
 func (this Action) GetName() string  { return this.Name }
 func (this Action) GetCost() int32   { return this.Cost }
 func (this Action) GetInkwell() bool { return this.Inkwell }
@@ -59,29 +69,64 @@ func (this Action) GetClassifications() []Classification {
 	}
 	return interfaceSlice
 }
+func (this Action) GetAbilities() []*Ability {
+	if this.Abilities == nil {
+		return nil
+	}
+	interfaceSlice := make([]*Ability, 0, len(this.Abilities))
+	for _, concrete := range this.Abilities {
+		interfaceSlice = append(interfaceSlice, concrete)
+	}
+	return interfaceSlice
+}
 func (this Action) GetRarity() Rarity { return this.Rarity }
 func (this Action) GetSet() int32     { return this.Set }
-func (this Action) GetNumber() int32  { return this.Number }
+func (this Action) GetNumber() string { return this.Number }
+
+type ActionsFilter struct {
+	Ids             []uint           `json:"ids,omitempty"`
+	Names           []string         `json:"names,omitempty"`
+	Costs           []int32          `json:"costs,omitempty"`
+	Inkwell         *bool            `json:"inkwell,omitempty"`
+	Inks            []Ink            `json:"inks,omitempty"`
+	Classifications []Classification `json:"classifications,omitempty"`
+	Abilities       *AbilitiesFilter `json:"abilities,omitempty"`
+	Rarities        []Rarity         `json:"rarities,omitempty"`
+	Sets            []int32          `json:"sets,omitempty"`
+}
+
+type CardsFilter struct {
+	Ids             []uint           `json:"ids,omitempty"`
+	Names           []string         `json:"names,omitempty"`
+	Costs           []int32          `json:"costs,omitempty"`
+	Inkwell         *bool            `json:"inkwell,omitempty"`
+	Inks            []Ink            `json:"inks,omitempty"`
+	Classifications []Classification `json:"classifications,omitempty"`
+	Rarities        []Rarity         `json:"rarities,omitempty"`
+	Sets            []int32          `json:"sets,omitempty"`
+}
 
 type Character struct {
-	ID              string           `json:"id"`
+	ID              uint             `json:"id"`
+	Code            string           `json:"code"`
 	Name            string           `json:"name"`
+	Version         string           `json:"version"`
 	Cost            int32            `json:"cost"`
 	Inkwell         bool             `json:"inkwell"`
 	Ink             Ink              `json:"ink"`
 	Classifications []Classification `json:"classifications"`
-	Rarity          Rarity           `json:"rarity"`
-	Set             int32            `json:"set"`
-	Number          int32            `json:"number"`
-	Version         string           `json:"version"`
 	Strength        int32            `json:"strength"`
 	Willpower       int32            `json:"willpower"`
-	LoreValue       *int32           `json:"loreValue,omitempty"`
+	LoreValue       int32            `json:"loreValue"`
 	Abilities       []*Ability       `json:"abilities,omitempty"`
+	Rarity          Rarity           `json:"rarity"`
+	Set             int32            `json:"set"`
+	Number          string           `json:"number"`
 }
 
 func (Character) IsCard()               {}
-func (this Character) GetID() string    { return this.ID }
+func (this Character) GetID() uint      { return this.ID }
+func (this Character) GetCode() string  { return this.Code }
 func (this Character) GetName() string  { return this.Name }
 func (this Character) GetCost() int32   { return this.Cost }
 func (this Character) GetInkwell() bool { return this.Inkwell }
@@ -96,9 +141,99 @@ func (this Character) GetClassifications() []Classification {
 	}
 	return interfaceSlice
 }
+func (this Character) GetAbilities() []*Ability {
+	if this.Abilities == nil {
+		return nil
+	}
+	interfaceSlice := make([]*Ability, 0, len(this.Abilities))
+	for _, concrete := range this.Abilities {
+		interfaceSlice = append(interfaceSlice, concrete)
+	}
+	return interfaceSlice
+}
 func (this Character) GetRarity() Rarity { return this.Rarity }
 func (this Character) GetSet() int32     { return this.Set }
-func (this Character) GetNumber() int32  { return this.Number }
+func (this Character) GetNumber() string { return this.Number }
+
+type CharactersFilter struct {
+	Ids             []uint           `json:"ids,omitempty"`
+	Names           []string         `json:"names,omitempty"`
+	Costs           []int32          `json:"costs,omitempty"`
+	Inkwell         *bool            `json:"inkwell,omitempty"`
+	Inks            []Ink            `json:"inks,omitempty"`
+	Classifications []Classification `json:"classifications,omitempty"`
+	Abilities       *AbilitiesFilter `json:"abilities,omitempty"`
+	Rarities        []Rarity         `json:"rarities,omitempty"`
+	Sets            []int32          `json:"sets,omitempty"`
+	Versions        []string         `json:"versions,omitempty"`
+	Strengths       []int32          `json:"strengths,omitempty"`
+	Willpower       []int32          `json:"willpower,omitempty"`
+	LoreValues      []int32          `json:"loreValues,omitempty"`
+}
+
+type Location struct {
+	ID              uint             `json:"id"`
+	Code            string           `json:"code"`
+	Name            string           `json:"name"`
+	Version         string           `json:"version"`
+	Cost            int32            `json:"cost"`
+	Inkwell         bool             `json:"inkwell"`
+	Ink             Ink              `json:"ink"`
+	Classifications []Classification `json:"classifications"`
+	Willpower       int32            `json:"willpower"`
+	LoreValue       int32            `json:"loreValue"`
+	MoveCost        int32            `json:"moveCost"`
+	Abilities       []*Ability       `json:"abilities,omitempty"`
+	Rarity          Rarity           `json:"rarity"`
+	Set             int32            `json:"set"`
+	Number          string           `json:"number"`
+}
+
+func (Location) IsCard()               {}
+func (this Location) GetID() uint      { return this.ID }
+func (this Location) GetCode() string  { return this.Code }
+func (this Location) GetName() string  { return this.Name }
+func (this Location) GetCost() int32   { return this.Cost }
+func (this Location) GetInkwell() bool { return this.Inkwell }
+func (this Location) GetInk() Ink      { return this.Ink }
+func (this Location) GetClassifications() []Classification {
+	if this.Classifications == nil {
+		return nil
+	}
+	interfaceSlice := make([]Classification, 0, len(this.Classifications))
+	for _, concrete := range this.Classifications {
+		interfaceSlice = append(interfaceSlice, concrete)
+	}
+	return interfaceSlice
+}
+func (this Location) GetAbilities() []*Ability {
+	if this.Abilities == nil {
+		return nil
+	}
+	interfaceSlice := make([]*Ability, 0, len(this.Abilities))
+	for _, concrete := range this.Abilities {
+		interfaceSlice = append(interfaceSlice, concrete)
+	}
+	return interfaceSlice
+}
+func (this Location) GetRarity() Rarity { return this.Rarity }
+func (this Location) GetSet() int32     { return this.Set }
+func (this Location) GetNumber() string { return this.Number }
+
+type LocationsFilter struct {
+	Ids             []uint           `json:"ids,omitempty"`
+	Names           []string         `json:"names,omitempty"`
+	Costs           []int32          `json:"costs,omitempty"`
+	Inkwell         *bool            `json:"inkwell,omitempty"`
+	Inks            []Ink            `json:"inks,omitempty"`
+	Classifications []Classification `json:"classifications,omitempty"`
+	Abilities       *AbilitiesFilter `json:"abilities,omitempty"`
+	Rarities        []Rarity         `json:"rarities,omitempty"`
+	Sets            []int32          `json:"sets,omitempty"`
+	Willpower       []int32          `json:"willpower,omitempty"`
+	LoreValues      []int32          `json:"loreValues,omitempty"`
+	MoveCosts       []int32          `json:"moveCosts,omitempty"`
+}
 
 type Query struct {
 }
@@ -106,33 +241,34 @@ type Query struct {
 type Classification string
 
 const (
-	ClassificationItem      Classification = "ITEM"
-	ClassificationAction    Classification = "ACTION"
-	ClassificationSong      Classification = "SONG"
-	ClassificationLocation  Classification = "LOCATION"
-	ClassificationStoryborn Classification = "STORYBORN"
-	ClassificationDreamborn Classification = "DREAMBORN"
-	ClassificationFloodborn Classification = "FLOODBORN"
-	ClassificationHero      Classification = "HERO"
-	ClassificationVillain   Classification = "VILLAIN"
-	ClassificationAlly      Classification = "ALLY"
-	ClassificationAlien     Classification = "ALIEN"
-	ClassificationCaptain   Classification = "CAPTAIN"
-	ClassificationHunny     Classification = "HUNNY"
-	ClassificationKing      Classification = "KING"
-	ClassificationKnight    Classification = "KNIGHT"
-	ClassificationMadrigal  Classification = "MADRIGAL"
-	ClassificationMentor    Classification = "MENTOR"
-	ClassificationMonster   Classification = "MONSTER"
-	ClassificationPrince    Classification = "PRINCE"
-	ClassificationPrincess  Classification = "PRINCESS"
-	ClassificationQueen     Classification = "QUEEN"
-	ClassificationRedPanda  Classification = "RED_PANDA"
-	ClassificationSorcerer  Classification = "SORCERER"
-	ClassificationTeam      Classification = "TEAM"
-	ClassificationToy       Classification = "TOY"
-	ClassificationVineling  Classification = "VINELING"
-	ClassificationOther     Classification = "OTHER"
+	ClassificationItem        Classification = "ITEM"
+	ClassificationAction      Classification = "ACTION"
+	ClassificationSong        Classification = "SONG"
+	ClassificationLocation    Classification = "LOCATION"
+	ClassificationStoryborn   Classification = "STORYBORN"
+	ClassificationDreamborn   Classification = "DREAMBORN"
+	ClassificationFloodborn   Classification = "FLOODBORN"
+	ClassificationHero        Classification = "HERO"
+	ClassificationVillain     Classification = "VILLAIN"
+	ClassificationAlly        Classification = "ALLY"
+	ClassificationAlien       Classification = "ALIEN"
+	ClassificationCaptain     Classification = "CAPTAIN"
+	ClassificationHunny       Classification = "HUNNY"
+	ClassificationHyperiaCity Classification = "HYPERIA_CITY"
+	ClassificationKing        Classification = "KING"
+	ClassificationKnight      Classification = "KNIGHT"
+	ClassificationMadrigal    Classification = "MADRIGAL"
+	ClassificationMentor      Classification = "MENTOR"
+	ClassificationMonster     Classification = "MONSTER"
+	ClassificationPrince      Classification = "PRINCE"
+	ClassificationPrincess    Classification = "PRINCESS"
+	ClassificationQueen       Classification = "QUEEN"
+	ClassificationRedPanda    Classification = "RED_PANDA"
+	ClassificationSorcerer    Classification = "SORCERER"
+	ClassificationTeam        Classification = "TEAM"
+	ClassificationToy         Classification = "TOY"
+	ClassificationVineling    Classification = "VINELING"
+	ClassificationOther       Classification = "OTHER"
 )
 
 var AllClassification = []Classification{
@@ -149,6 +285,7 @@ var AllClassification = []Classification{
 	ClassificationAlien,
 	ClassificationCaptain,
 	ClassificationHunny,
+	ClassificationHyperiaCity,
 	ClassificationKing,
 	ClassificationKnight,
 	ClassificationMadrigal,
@@ -167,7 +304,7 @@ var AllClassification = []Classification{
 
 func (e Classification) IsValid() bool {
 	switch e {
-	case ClassificationItem, ClassificationAction, ClassificationSong, ClassificationLocation, ClassificationStoryborn, ClassificationDreamborn, ClassificationFloodborn, ClassificationHero, ClassificationVillain, ClassificationAlly, ClassificationAlien, ClassificationCaptain, ClassificationHunny, ClassificationKing, ClassificationKnight, ClassificationMadrigal, ClassificationMentor, ClassificationMonster, ClassificationPrince, ClassificationPrincess, ClassificationQueen, ClassificationRedPanda, ClassificationSorcerer, ClassificationTeam, ClassificationToy, ClassificationVineling, ClassificationOther:
+	case ClassificationItem, ClassificationAction, ClassificationSong, ClassificationLocation, ClassificationStoryborn, ClassificationDreamborn, ClassificationFloodborn, ClassificationHero, ClassificationVillain, ClassificationAlly, ClassificationAlien, ClassificationCaptain, ClassificationHunny, ClassificationHyperiaCity, ClassificationKing, ClassificationKnight, ClassificationMadrigal, ClassificationMentor, ClassificationMonster, ClassificationPrince, ClassificationPrincess, ClassificationQueen, ClassificationRedPanda, ClassificationSorcerer, ClassificationTeam, ClassificationToy, ClassificationVineling, ClassificationOther:
 		return true
 	}
 	return false

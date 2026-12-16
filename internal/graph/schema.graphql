@@ -2,72 +2,74 @@
 
 interface Card {
   id: ID!
+  code: String! # Alternate ID. Built from set number and card number. For example, "014098" for a set 14, number 98 card.
   name: String!
   cost: Int!
   inkwell: Boolean!
   ink: Ink!
   classifications: [Classification!]!
+  abilities: [Ability!]
   rarity: Rarity!
   set: Int!
-  number: Int!
+  number: String! # Has to be a string for promo cards with alphanumeric characters
 }
 
 ### Types
 
 type Character implements Card {
   id: ID!
+  code: String!
   name: String!
+  version: String! # Version / Variant / Title
   cost: Int!
   inkwell: Boolean!
   ink: Ink!
   classifications: [Classification!]!
-  rarity: Rarity!
-  set: Int!
-  number: Int!
-
-  version: String! # Version / Variant / Title
   strength: Int!
   willpower: Int!
   loreValue: Int!
   abilities: [Ability!]
+  rarity: Rarity!
+  set: Int!
+  number: String!
 }
 
 type Action implements Card {
   id: ID!
+  code: String!
   name: String!
   cost: Int!
   inkwell: Boolean!
   ink: Ink!
   classifications: [Classification!]!
+  abilities: [Ability!]
   rarity: Rarity!
   set: Int!
-  number: Int!
-
-  description: String!
-  singTogetherCost: Int
+  number: String!
 }
 
 type Location implements Card {
   id: ID!
+  code: String!
   name: String!
+  version: String! # Version / Variant / Title
   cost: Int!
   inkwell: Boolean!
   ink: Ink!
   classifications: [Classification!]!
-  rarity: Rarity!
-  set: Int!
-  number: Int!
-
   willpower: Int!
   loreValue: Int!
   moveCost: Int!
   abilities: [Ability!]
+  rarity: Rarity!
+  set: Int!
+  number: String!
 }
 
 type Ability {
   id: ID!
-  name: String!
-  description: String!
+  name: String
+  effect: String!
   keyword: Boolean! # True for common abilities such as Bodyguard, Reckless, Evasive, etc.
 }
 
@@ -157,6 +159,7 @@ input CharactersFilter {
   inkwell: Boolean
   inks: [Ink!]
   classifications: [Classification!]
+  abilities: AbilitiesFilter
   rarities: [Rarity!]
   sets: [Int!]
 
@@ -164,7 +167,6 @@ input CharactersFilter {
   strengths: [Int!]
   willpower: [Int!]
   loreValues: [Int!]
-  abilities: AbilitiesFilter
 }
 
 input ActionsFilter {
@@ -174,11 +176,9 @@ input ActionsFilter {
   inkwell: Boolean
   inks: [Ink!]
   classifications: [Classification!]
+  abilities: AbilitiesFilter
   rarities: [Rarity!]
   sets: [Int!]
-
-  descriptions: [String!]
-  singTogetherCosts: [Int!]
 }
 
 input LocationsFilter {
@@ -188,19 +188,19 @@ input LocationsFilter {
   inkwell: Boolean
   inks: [Ink!]
   classifications: [Classification!]
+  abilities: AbilitiesFilter
   rarities: [Rarity!]
   sets: [Int!]
 
   willpower: [Int!]
   loreValues: [Int!]
   moveCosts: [Int!]
-  abilities: AbilitiesFilter
 }
 
 input AbilitiesFilter {
   ids: [ID!]
   names: [String!]
-  descriptions: [String!]
+  effects: [String!]
   keyword: Boolean
 }
 
