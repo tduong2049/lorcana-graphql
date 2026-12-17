@@ -199,8 +199,8 @@ input LocationsFilter {
 
 input AbilitiesFilter {
   ids: [ID!]
-  names: [String!]
-  effects: [String!]
+  nameContains: String
+  effectContains: String
   keyword: Boolean
 }
 

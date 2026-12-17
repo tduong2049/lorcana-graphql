@@ -29,6 +29,9 @@ func NewExecutableSchema(cfg Config) graphql.ExecutableSchema {
 type Config = graphql.Config[ResolverRoot, DirectiveRoot, ComplexityRoot]
 
 type ResolverRoot interface {
+	Action() ActionResolver
+	Character() CharacterResolver
+	Location() LocationResolver
 	Query() QueryResolver
 }
 
@@ -105,6 +108,20 @@ type ComplexityRoot struct {
 
 // region    ************************** generated!.gotpl **************************
 
+type ActionResolver interface {
+	Classifications(ctx context.Context, obj *model.Action) ([]model.Classification, error)
+	Abilities(ctx context.Context, obj *model.Action) ([]*model.Ability, error)
+}
+type CharacterResolver interface {
+	Classifications(ctx context.Context, obj *model.Character) ([]model.Classification, error)
+
+	Abilities(ctx context.Context, obj *model.Character) ([]*model.Ability, error)
+}
+type LocationResolver interface {
+	Classifications(ctx context.Context, obj *model.Location) ([]model.Classification, error)
+
+	Abilities(ctx context.Context, obj *model.Location) ([]*model.Ability, error)
+}
 type QueryResolver interface {
 	Cards(ctx context.Context, filter *model.CardsFilter) ([]model.Card, error)
 	Characters(ctx context.Context, filter *model.CharactersFilter) ([]*model.Character, error)
@@ -1157,7 +1174,7 @@ func (ec *executionContext) _Action_classifications(ctx context.Context, field g
 			return ec.fieldContext_Action_classifications(ctx, field)
 		},
 		func(ctx context.Context) (any, error) {
-			return obj.Classifications, nil
+			return ec.Resolvers.Action().Classifications(ctx, obj)
 		},
 		nil,
 		func(ctx context.Context, selections ast.SelectionSet, v []model.Classification) graphql.Marshaler {
@@ -1168,7 +1185,7 @@ func (ec *executionContext) _Action_classifications(ctx context.Context, field g
 	)
 }
 func (ec *executionContext) fieldContext_Action_classifications(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("Action", field, false, false, "Classification")
+	return graphql.NewScalarFieldContext("Action", field, true, true, "Classification")
 }
 
 func (ec *executionContext) _Action_abilities(ctx context.Context, field graphql.CollectedField, obj *model.Action) (ret graphql.Marshaler) {
@@ -1180,7 +1197,7 @@ func (ec *executionContext) _Action_abilities(ctx context.Context, field graphql
 			return ec.fieldContext_Action_abilities(ctx, field)
 		},
 		func(ctx context.Context) (any, error) {
-			return obj.Abilities, nil
+			return ec.Resolvers.Action().Abilities(ctx, obj)
 		},
 		nil,
 		func(ctx context.Context, selections ast.SelectionSet, v []*model.Ability) graphql.Marshaler {
@@ -1194,8 +1211,8 @@ func (ec *executionContext) fieldContext_Action_abilities(_ context.Context, fie
 	fc = &graphql.FieldContext{
 		Object:     "Action",
 		Field:      field,
-		IsMethod:   false,
-		IsResolver: false,
+		IsMethod:   true,
+		IsResolver: true,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
 			return ec.childFields_Ability(ctx, field)
 		},
@@ -1442,7 +1459,7 @@ func (ec *executionContext) _Character_classifications(ctx context.Context, fiel
 			return ec.fieldContext_Character_classifications(ctx, field)
 		},
 		func(ctx context.Context) (any, error) {
-			return obj.Classifications, nil
+			return ec.Resolvers.Character().Classifications(ctx, obj)
 		},
 		nil,
 		func(ctx context.Context, selections ast.SelectionSet, v []model.Classification) graphql.Marshaler {
@@ -1453,7 +1470,7 @@ func (ec *executionContext) _Character_classifications(ctx context.Context, fiel
 	)
 }
 func (ec *executionContext) fieldContext_Character_classifications(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("Character", field, false, false, "Classification")
+	return graphql.NewScalarFieldContext("Character", field, true, true, "Classification")
 }
 
 func (ec *executionContext) _Character_strength(ctx context.Context, field graphql.CollectedField, obj *model.Character) (ret graphql.Marshaler) {
@@ -1534,7 +1551,7 @@ func (ec *executionContext) _Character_abilities(ctx context.Context, field grap
 			return ec.fieldContext_Character_abilities(ctx, field)
 		},
 		func(ctx context.Context) (any, error) {
-			return obj.Abilities, nil
+			return ec.Resolvers.Character().Abilities(ctx, obj)
 		},
 		nil,
 		func(ctx context.Context, selections ast.SelectionSet, v []*model.Ability) graphql.Marshaler {
@@ -1548,8 +1565,8 @@ func (ec *executionContext) fieldContext_Character_abilities(_ context.Context, 
 	fc = &graphql.FieldContext{
 		Object:     "Character",
 		Field:      field,
-		IsMethod:   false,
-		IsResolver: false,
+		IsMethod:   true,
+		IsResolver: true,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
 			return ec.childFields_Ability(ctx, field)
 		},
@@ -1796,7 +1813,7 @@ func (ec *executionContext) _Location_classifications(ctx context.Context, field
 			return ec.fieldContext_Location_classifications(ctx, field)
 		},
 		func(ctx context.Context) (any, error) {
-			return obj.Classifications, nil
+			return ec.Resolvers.Location().Classifications(ctx, obj)
 		},
 		nil,
 		func(ctx context.Context, selections ast.SelectionSet, v []model.Classification) graphql.Marshaler {
@@ -1807,7 +1824,7 @@ func (ec *executionContext) _Location_classifications(ctx context.Context, field
 	)
 }
 func (ec *executionContext) fieldContext_Location_classifications(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("Location", field, false, false, "Classification")
+	return graphql.NewScalarFieldContext("Location", field, true, true, "Classification")
 }
 
 func (ec *executionContext) _Location_willpower(ctx context.Context, field graphql.CollectedField, obj *model.Location) (ret graphql.Marshaler) {
@@ -1888,7 +1905,7 @@ func (ec *executionContext) _Location_abilities(ctx context.Context, field graph
 			return ec.fieldContext_Location_abilities(ctx, field)
 		},
 		func(ctx context.Context) (any, error) {
-			return obj.Abilities, nil
+			return ec.Resolvers.Location().Abilities(ctx, obj)
 		},
 		nil,
 		func(ctx context.Context, selections ast.SelectionSet, v []*model.Ability) graphql.Marshaler {
@@ -1902,8 +1919,8 @@ func (ec *executionContext) fieldContext_Location_abilities(_ context.Context, f
 	fc = &graphql.FieldContext{
 		Object:     "Location",
 		Field:      field,
-		IsMethod:   false,
-		IsResolver: false,
+		IsMethod:   true,
+		IsResolver: true,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
 			return ec.childFields_Ability(ctx, field)
 		},
@@ -3316,7 +3333,7 @@ func (ec *executionContext) unmarshalInputAbilitiesFilter(ctx context.Context, o
 		asMap[k] = v
 	}
 
-	fieldsInOrder := [...]string{"ids", "names", "effects", "keyword"}
+	fieldsInOrder := [...]string{"ids", "nameContains", "effectContains", "keyword"}
 	for _, k := range fieldsInOrder {
 		v, ok := asMap[k]
 		if !ok {
@@ -3330,20 +3347,20 @@ func (ec *executionContext) unmarshalInputAbilitiesFilter(ctx context.Context, o
 				return it, err
 			}
 			it.Ids = data
-		case "names":
-			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("names"))
-			data, err := ec.unmarshalOString2ᚕstringᚄ(ctx, v)
+		case "nameContains":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("nameContains"))
+			data, err := ec.unmarshalOString2ᚖstring(ctx, v)
 			if err != nil {
 				return it, err
 			}
-			it.Names = data
-		case "effects":
-			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("effects"))
-			data, err := ec.unmarshalOString2ᚕstringᚄ(ctx, v)
+			it.NameContains = data
+		case "effectContains":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("effectContains"))
+			data, err := ec.unmarshalOString2ᚖstring(ctx, v)
 			if err != nil {
 				return it, err
 			}
-			it.Effects = data
+			it.EffectContains = data
 		case "keyword":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("keyword"))
 			data, err := ec.unmarshalOBoolean2ᚖbool(ctx, v)
@@ -3906,57 +3923,59 @@ func (ec *executionContext) _Action(ctx context.Context, sel ast.SelectionSet, o
 		case "id":
 			out.Values[i] = ec._Action_id(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
-				out.Invalids++
+				atomic.AddUint32(&out.Invalids, 1)
 			}
 		case "code":
 			out.Values[i] = ec._Action_code(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
-				out.Invalids++
+				atomic.AddUint32(&out.Invalids, 1)
 			}
 		case "name":
 			out.Values[i] = ec._Action_name(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
-				out.Invalids++
+				atomic.AddUint32(&out.Invalids, 1)
 			}
 		case "cost":
 			out.Values[i] = ec._Action_cost(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
-				out.Invalids++
+				atomic.AddUint32(&out.Invalids, 1)
 			}
 		case "inkwell":
 			out.Values[i] = ec._Action_inkwell(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
-				out.Invalids++
+				atomic.AddUint32(&out.Invalids, 1)
 			}
 		case "ink":
 			out.Values[i] = ec._Action_ink(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
-				out.Invalids++
+				atomic.AddUint32(&out.Invalids, 1)
 			}
 		case "classifications":
-			out.Values[i] = ec._Action_classifications(ctx, field, obj)
-			if out.Values[i] == graphql.Null {
-				out.Invalids++
-			}
+			out.ResolveConcurrently(ec.OperationContext, &deferred, i,
+				true, true,
+				func(ctx context.Context) graphql.Marshaler {
+					return ec._Action_classifications(ctx, field, obj)
+				})
 		case "abilities":
-			out.Values[i] = ec._Action_abilities(ctx, field, obj)
-			if out.Values[i] == graphql.RequiredNull {
-				out.Invalids++
-			}
+			out.ResolveConcurrently(ec.OperationContext, &deferred, i,
+				true, false,
+				func(ctx context.Context) graphql.Marshaler {
+					return ec._Action_abilities(ctx, field, obj)
+				})
 		case "rarity":
 			out.Values[i] = ec._Action_rarity(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
-				out.Invalids++
+				atomic.AddUint32(&out.Invalids, 1)
 			}
 		case "set":
 			out.Values[i] = ec._Action_set(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
-				out.Invalids++
+				atomic.AddUint32(&out.Invalids, 1)
 			}
 		case "number":
 			out.Values[i] = ec._Action_number(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
-				out.Invalids++
+				atomic.AddUint32(&out.Invalids, 1)
 			}
 		default:
 			panic("unknown field " + strconv.Quote(field.Name))
@@ -3989,77 +4008,79 @@ func (ec *executionContext) _Character(ctx context.Context, sel ast.SelectionSet
 		case "id":
 			out.Values[i] = ec._Character_id(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
-				out.Invalids++
+				atomic.AddUint32(&out.Invalids, 1)
 			}
 		case "code":
 			out.Values[i] = ec._Character_code(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
-				out.Invalids++
+				atomic.AddUint32(&out.Invalids, 1)
 			}
 		case "name":
 			out.Values[i] = ec._Character_name(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
-				out.Invalids++
+				atomic.AddUint32(&out.Invalids, 1)
 			}
 		case "version":
 			out.Values[i] = ec._Character_version(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
-				out.Invalids++
+				atomic.AddUint32(&out.Invalids, 1)
 			}
 		case "cost":
 			out.Values[i] = ec._Character_cost(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
-				out.Invalids++
+				atomic.AddUint32(&out.Invalids, 1)
 			}
 		case "inkwell":
 			out.Values[i] = ec._Character_inkwell(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
-				out.Invalids++
+				atomic.AddUint32(&out.Invalids, 1)
 			}
 		case "ink":
 			out.Values[i] = ec._Character_ink(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
-				out.Invalids++
+				atomic.AddUint32(&out.Invalids, 1)
 			}
 		case "classifications":
-			out.Values[i] = ec._Character_classifications(ctx, field, obj)
-			if out.Values[i] == graphql.Null {
-				out.Invalids++
-			}
+			out.ResolveConcurrently(ec.OperationContext, &deferred, i,
+				true, true,
+				func(ctx context.Context) graphql.Marshaler {
+					return ec._Character_classifications(ctx, field, obj)
+				})
 		case "strength":
 			out.Values[i] = ec._Character_strength(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
-				out.Invalids++
+				atomic.AddUint32(&out.Invalids, 1)
 			}
 		case "willpower":
 			out.Values[i] = ec._Character_willpower(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
-				out.Invalids++
+				atomic.AddUint32(&out.Invalids, 1)
 			}
 		case "loreValue":
 			out.Values[i] = ec._Character_loreValue(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
-				out.Invalids++
+				atomic.AddUint32(&out.Invalids, 1)
 			}
 		case "abilities":
-			out.Values[i] = ec._Character_abilities(ctx, field, obj)
-			if out.Values[i] == graphql.RequiredNull {
-				out.Invalids++
-			}
+			out.ResolveConcurrently(ec.OperationContext, &deferred, i,
+				true, false,
+				func(ctx context.Context) graphql.Marshaler {
+					return ec._Character_abilities(ctx, field, obj)
+				})
 		case "rarity":
 			out.Values[i] = ec._Character_rarity(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
-				out.Invalids++
+				atomic.AddUint32(&out.Invalids, 1)
 			}
 		case "set":
 			out.Values[i] = ec._Character_set(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
-				out.Invalids++
+				atomic.AddUint32(&out.Invalids, 1)
 			}
 		case "number":
 			out.Values[i] = ec._Character_number(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
-				out.Invalids++
+				atomic.AddUint32(&out.Invalids, 1)
 			}
 		default:
 			panic("unknown field " + strconv.Quote(field.Name))
@@ -4092,77 +4113,79 @@ func (ec *executionContext) _Location(ctx context.Context, sel ast.SelectionSet,
 		case "id":
 			out.Values[i] = ec._Location_id(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
-				out.Invalids++
+				atomic.AddUint32(&out.Invalids, 1)
 			}
 		case "code":
 			out.Values[i] = ec._Location_code(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
-				out.Invalids++
+				atomic.AddUint32(&out.Invalids, 1)
 			}
 		case "name":
 			out.Values[i] = ec._Location_name(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
-				out.Invalids++
+				atomic.AddUint32(&out.Invalids, 1)
 			}
 		case "version":
 			out.Values[i] = ec._Location_version(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
-				out.Invalids++
+				atomic.AddUint32(&out.Invalids, 1)
 			}
 		case "cost":
 			out.Values[i] = ec._Location_cost(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
-				out.Invalids++
+				atomic.AddUint32(&out.Invalids, 1)
 			}
 		case "inkwell":
 			out.Values[i] = ec._Location_inkwell(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
-				out.Invalids++
+				atomic.AddUint32(&out.Invalids, 1)
 			}
 		case "ink":
 			out.Values[i] = ec._Location_ink(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
-				out.Invalids++
+				atomic.AddUint32(&out.Invalids, 1)
 			}
 		case "classifications":
-			out.Values[i] = ec._Location_classifications(ctx, field, obj)
-			if out.Values[i] == graphql.Null {
-				out.Invalids++
-			}
+			out.ResolveConcurrently(ec.OperationContext, &deferred, i,
+				true, true,
+				func(ctx context.Context) graphql.Marshaler {
+					return ec._Location_classifications(ctx, field, obj)
+				})
 		case "willpower":
 			out.Values[i] = ec._Location_willpower(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
-				out.Invalids++
+				atomic.AddUint32(&out.Invalids, 1)
 			}
 		case "loreValue":
 			out.Values[i] = ec._Location_loreValue(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
-				out.Invalids++
+				atomic.AddUint32(&out.Invalids, 1)
 			}
 		case "moveCost":
 			out.Values[i] = ec._Location_moveCost(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
-				out.Invalids++
+				atomic.AddUint32(&out.Invalids, 1)
 			}
 		case "abilities":
-			out.Values[i] = ec._Location_abilities(ctx, field, obj)
-			if out.Values[i] == graphql.RequiredNull {
-				out.Invalids++
-			}
+			out.ResolveConcurrently(ec.OperationContext, &deferred, i,
+				true, false,
+				func(ctx context.Context) graphql.Marshaler {
+					return ec._Location_abilities(ctx, field, obj)
+				})
 		case "rarity":
 			out.Values[i] = ec._Location_rarity(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
-				out.Invalids++
+				atomic.AddUint32(&out.Invalids, 1)
 			}
 		case "set":
 			out.Values[i] = ec._Location_set(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
-				out.Invalids++
+				atomic.AddUint32(&out.Invalids, 1)
 			}
 		case "number":
 			out.Values[i] = ec._Location_number(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
-				out.Invalids++
+				atomic.AddUint32(&out.Invalids, 1)
 			}
 		default:
 			panic("unknown field " + strconv.Quote(field.Name))

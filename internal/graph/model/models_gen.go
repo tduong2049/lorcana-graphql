@@ -25,10 +25,10 @@ type Card interface {
 }
 
 type AbilitiesFilter struct {
-	Ids     []uint   `json:"ids,omitempty"`
-	Names   []string `json:"names,omitempty"`
-	Effects []string `json:"effects,omitempty"`
-	Keyword *bool    `json:"keyword,omitempty"`
+	Ids            []uint  `json:"ids,omitempty"`
+	NameContains   *string `json:"nameContains,omitempty"`
+	EffectContains *string `json:"effectContains,omitempty"`
+	Keyword        *bool   `json:"keyword,omitempty"`
 }
 
 type Ability struct {

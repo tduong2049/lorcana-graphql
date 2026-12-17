@@ -7,32 +7,75 @@ package graph
 
 import (
 	"context"
-	"fmt"
 
 	"github.com/tduong2049/lorcana-graphql/internal/graph/model"
 )
 
+// Classifications is the resolver for the classifications field.
+func (r *actionResolver) Classifications(ctx context.Context, obj *model.Action) ([]model.Classification, error) {
+	return r.Service.GetActionClassifications(ctx, obj.ID)
+}
+
+// Abilities is the resolver for the abilities field.
+func (r *actionResolver) Abilities(ctx context.Context, obj *model.Action) ([]*model.Ability, error) {
+	return r.Service.GetActionAbilities(ctx, obj.ID)
+}
+
+// Classifications is the resolver for the classifications field.
+func (r *characterResolver) Classifications(ctx context.Context, obj *model.Character) ([]model.Classification, error) {
+	return r.Service.GetCharacterClassifications(ctx, obj.ID)
+}
+
+// Abilities is the resolver for the abilities field.
+func (r *characterResolver) Abilities(ctx context.Context, obj *model.Character) ([]*model.Ability, error) {
+	return r.Service.GetCharacterAbilities(ctx, obj.ID)
+}
+
+// Classifications is the resolver for the classifications field.
+func (r *locationResolver) Classifications(ctx context.Context, obj *model.Location) ([]model.Classification, error) {
+	return r.Service.GetLocationClassifications(ctx, obj.ID)
+}
+
+// Abilities is the resolver for the abilities field.
+func (r *locationResolver) Abilities(ctx context.Context, obj *model.Location) ([]*model.Ability, error) {
+	return r.Service.GetLocationAbilities(ctx, obj.ID)
+}
+
 // Cards is the resolver for the cards field.
 func (r *queryResolver) Cards(ctx context.Context, filter *model.CardsFilter) ([]model.Card, error) {
-	panic(fmt.Errorf("not implemented: Cards - cards"))
+	return r.Service.GetCards(ctx, filter)
 }
 
 // Characters is the resolver for the characters field.
 func (r *queryResolver) Characters(ctx context.Context, filter *model.CharactersFilter) ([]*model.Character, error) {
-	panic(fmt.Errorf("not implemented: Characters - characters"))
+	return r.Service.GetCharacters(ctx, filter)
 }
 
 // Actions is the resolver for the actions field.
 func (r *queryResolver) Actions(ctx context.Context, filter *model.ActionsFilter) ([]*model.Action, error) {
-	panic(fmt.Errorf("not implemented: Actions - actions"))
+	return r.Service.GetActions(ctx, filter)
 }
 
 // Locations is the resolver for the locations field.
 func (r *queryResolver) Locations(ctx context.Context, filter *model.LocationsFilter) ([]*model.Location, error) {
-	panic(fmt.Errorf("not implemented: Locations - locations"))
+	return r.Service.GetLocations(ctx, filter)
 }
+
+// Action returns ActionResolver implementation.
+func (r *Resolver) Action() ActionResolver { return &actionResolver{r} }
+
+// Character returns CharacterResolver implementation.
+func (r *Resolver) Character() CharacterResolver { return &characterResolver{r} }
+
+// Location returns LocationResolver implementation.
+func (r *Resolver) Location() LocationResolver { return &locationResolver{r} }
 
 // Query returns QueryResolver implementation.
 func (r *Resolver) Query() QueryResolver { return &queryResolver{r} }
 
-type queryResolver struct{ *Resolver }
+type (
+	actionResolver    struct{ *Resolver }
+	characterResolver struct{ *Resolver }
+	locationResolver  struct{ *Resolver }
+	queryResolver     struct{ *Resolver }
+)

@@ -5,6 +5,9 @@ import (
 	"net/http"
 	"os"
 
+	"gorm.io/driver/postgres"
+	"gorm.io/gorm"
+
 	"github.com/99designs/gqlgen/graphql/handler"
 	"github.com/99designs/gqlgen/graphql/handler/extension"
 	"github.com/99designs/gqlgen/graphql/handler/lru"
@@ -13,6 +16,7 @@ import (
 	"github.com/vektah/gqlparser/v2/ast"
 
 	"github.com/tduong2049/lorcana-graphql/internal/graph"
+	"github.com/tduong2049/lorcana-graphql/internal/service"
 )
 
 const defaultPort = "8080"
@@ -23,7 +27,19 @@ func main() {
 		port = defaultPort
 	}
 
-	srv := handler.New(graph.NewExecutableSchema(graph.Config{Resolvers: &graph.Resolver{}}))
+	dsn, found := os.LookupEnv("POSTGRES_URL")
+	if !found {
+		log.Fatal("POSTGRES_URL is not set")
+	}
+
+	gormDB, err := gorm.Open(postgres.Open(dsn), &gorm.Config{})
+	if err != nil {
+		log.Fatalf("failed to initialize gormDB session: %v", err)
+	}
+
+	svc := service.New(gormDB)
+	resolver := graph.NewResolver(svc)
+	srv := handler.New(graph.NewExecutableSchema(graph.Config{Resolvers: resolver}))
 
 	srv.AddTransport(transport.Options{})
 	srv.AddTransport(transport.GET{})

@@ -195,3 +195,21 @@ models:
     model:
       - github.com/99designs/gqlgen/graphql.Int
       - github.com/99designs/gqlgen/graphql.Int64
+  Character:
+    fields:
+      classifications:
+        resolver: true
+      abilities:
+        resolver: true
+  Action:
+    fields:
+      classifications:
+        resolver: true
+      abilities:
+        resolver: true
+  Location:
+    fields:
+      classifications:
+        resolver: true
+      abilities:
+        resolver: true
