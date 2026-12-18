@@ -171,6 +171,63 @@ type CharactersFilter struct {
 	LoreValues      []int32          `json:"loreValues,omitempty"`
 }
 
+type Item struct {
+	ID              uint             `json:"id"`
+	Code            string           `json:"code"`
+	Name            string           `json:"name"`
+	Cost            int32            `json:"cost"`
+	Inkwell         bool             `json:"inkwell"`
+	Ink             Ink              `json:"ink"`
+	Classifications []Classification `json:"classifications"`
+	Abilities       []*Ability       `json:"abilities,omitempty"`
+	Rarity          Rarity           `json:"rarity"`
+	Set             int32            `json:"set"`
+	Number          string           `json:"number"`
+}
+
+func (Item) IsCard()               {}
+func (this Item) GetID() uint      { return this.ID }
+func (this Item) GetCode() string  { return this.Code }
+func (this Item) GetName() string  { return this.Name }
+func (this Item) GetCost() int32   { return this.Cost }
+func (this Item) GetInkwell() bool { return this.Inkwell }
+func (this Item) GetInk() Ink      { return this.Ink }
+func (this Item) GetClassifications() []Classification {
+	if this.Classifications == nil {
+		return nil
+	}
+	interfaceSlice := make([]Classification, 0, len(this.Classifications))
+	for _, concrete := range this.Classifications {
+		interfaceSlice = append(interfaceSlice, concrete)
+	}
+	return interfaceSlice
+}
+func (this Item) GetAbilities() []*Ability {
+	if this.Abilities == nil {
+		return nil
+	}
+	interfaceSlice := make([]*Ability, 0, len(this.Abilities))
+	for _, concrete := range this.Abilities {
+		interfaceSlice = append(interfaceSlice, concrete)
+	}
+	return interfaceSlice
+}
+func (this Item) GetRarity() Rarity { return this.Rarity }
+func (this Item) GetSet() int32     { return this.Set }
+func (this Item) GetNumber() string { return this.Number }
+
+type ItemsFilter struct {
+	Ids             []uint           `json:"ids,omitempty"`
+	Names           []string         `json:"names,omitempty"`
+	Costs           []int32          `json:"costs,omitempty"`
+	Inkwell         *bool            `json:"inkwell,omitempty"`
+	Inks            []Ink            `json:"inks,omitempty"`
+	Classifications []Classification `json:"classifications,omitempty"`
+	Abilities       *AbilitiesFilter `json:"abilities,omitempty"`
+	Rarities        []Rarity         `json:"rarities,omitempty"`
+	Sets            []int32          `json:"sets,omitempty"`
+}
+
 type Location struct {
 	ID              uint             `json:"id"`
 	Code            string           `json:"code"`
@@ -348,12 +405,27 @@ func (e Classification) MarshalJSON() ([]byte, error) {
 type Ink string
 
 const (
-	InkAmber    Ink = "AMBER"
-	InkAmethyst Ink = "AMETHYST"
-	InkEmerald  Ink = "EMERALD"
-	InkRuby     Ink = "RUBY"
-	InkSapphire Ink = "SAPPHIRE"
-	InkSteel    Ink = "STEEL"
+	InkAmber            Ink = "AMBER"
+	InkAmethyst         Ink = "AMETHYST"
+	InkEmerald          Ink = "EMERALD"
+	InkRuby             Ink = "RUBY"
+	InkSapphire         Ink = "SAPPHIRE"
+	InkSteel            Ink = "STEEL"
+	InkAmberAmethyst    Ink = "AMBER_AMETHYST"
+	InkAmberEmerald     Ink = "AMBER_EMERALD"
+	InkAmberRuby        Ink = "AMBER_RUBY"
+	InkAmberSapphire    Ink = "AMBER_SAPPHIRE"
+	InkAmberSteel       Ink = "AMBER_STEEL"
+	InkAmethystEmerald  Ink = "AMETHYST_EMERALD"
+	InkAmethystRuby     Ink = "AMETHYST_RUBY"
+	InkAmethystSapphire Ink = "AMETHYST_SAPPHIRE"
+	InkAmethystSteel    Ink = "AMETHYST_STEEL"
+	InkEmeraldRuby      Ink = "EMERALD_RUBY"
+	InkEmeraldSapphire  Ink = "EMERALD_SAPPHIRE"
+	InkEmeraldSteel     Ink = "EMERALD_STEEL"
+	InkRubySapphire     Ink = "RUBY_SAPPHIRE"
+	InkRubySteel        Ink = "RUBY_STEEL"
+	InkSapphireSteel    Ink = "SAPPHIRE_STEEL"
 )
 
 var AllInk = []Ink{
@@ -363,11 +435,26 @@ var AllInk = []Ink{
 	InkRuby,
 	InkSapphire,
 	InkSteel,
+	InkAmberAmethyst,
+	InkAmberEmerald,
+	InkAmberRuby,
+	InkAmberSapphire,
+	InkAmberSteel,
+	InkAmethystEmerald,
+	InkAmethystRuby,
+	InkAmethystSapphire,
+	InkAmethystSteel,
+	InkEmeraldRuby,
+	InkEmeraldSapphire,
+	InkEmeraldSteel,
+	InkRubySapphire,
+	InkRubySteel,
+	InkSapphireSteel,
 }
 
 func (e Ink) IsValid() bool {
 	switch e {
-	case InkAmber, InkAmethyst, InkEmerald, InkRuby, InkSapphire, InkSteel:
+	case InkAmber, InkAmethyst, InkEmerald, InkRuby, InkSapphire, InkSteel, InkAmberAmethyst, InkAmberEmerald, InkAmberRuby, InkAmberSapphire, InkAmberSteel, InkAmethystEmerald, InkAmethystRuby, InkAmethystSapphire, InkAmethystSteel, InkEmeraldRuby, InkEmeraldSapphire, InkEmeraldSteel, InkRubySapphire, InkRubySteel, InkSapphireSteel:
 		return true
 	}
 	return false

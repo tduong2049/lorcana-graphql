@@ -31,6 +31,7 @@ type Config = graphql.Config[ResolverRoot, DirectiveRoot, ComplexityRoot]
 type ResolverRoot interface {
 	Action() ActionResolver
 	Character() CharacterResolver
+	Item() ItemResolver
 	Location() LocationResolver
 	Query() QueryResolver
 }
@@ -78,6 +79,20 @@ type ComplexityRoot struct {
 		Willpower       func(childComplexity int) int
 	}
 
+	Item struct {
+		Abilities       func(childComplexity int) int
+		Classifications func(childComplexity int) int
+		Code            func(childComplexity int) int
+		Cost            func(childComplexity int) int
+		ID              func(childComplexity int) int
+		Ink             func(childComplexity int) int
+		Inkwell         func(childComplexity int) int
+		Name            func(childComplexity int) int
+		Number          func(childComplexity int) int
+		Rarity          func(childComplexity int) int
+		Set             func(childComplexity int) int
+	}
+
 	Location struct {
 		Abilities       func(childComplexity int) int
 		Classifications func(childComplexity int) int
@@ -100,6 +115,7 @@ type ComplexityRoot struct {
 		Actions    func(childComplexity int, filter *model.ActionsFilter) int
 		Cards      func(childComplexity int, filter *model.CardsFilter) int
 		Characters func(childComplexity int, filter *model.CharactersFilter) int
+		Items      func(childComplexity int, filter *model.ItemsFilter) int
 		Locations  func(childComplexity int, filter *model.LocationsFilter) int
 	}
 }
@@ -117,6 +133,10 @@ type CharacterResolver interface {
 
 	Abilities(ctx context.Context, obj *model.Character) ([]*model.Ability, error)
 }
+type ItemResolver interface {
+	Classifications(ctx context.Context, obj *model.Item) ([]model.Classification, error)
+	Abilities(ctx context.Context, obj *model.Item) ([]*model.Ability, error)
+}
 type LocationResolver interface {
 	Classifications(ctx context.Context, obj *model.Location) ([]model.Classification, error)
 
@@ -126,6 +146,7 @@ type QueryResolver interface {
 	Cards(ctx context.Context, filter *model.CardsFilter) ([]model.Card, error)
 	Characters(ctx context.Context, filter *model.CharactersFilter) ([]*model.Character, error)
 	Actions(ctx context.Context, filter *model.ActionsFilter) ([]*model.Action, error)
+	Items(ctx context.Context, filter *model.ItemsFilter) ([]*model.Item, error)
 	Locations(ctx context.Context, filter *model.LocationsFilter) ([]*model.Location, error)
 }
 
@@ -330,6 +351,73 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 
 		return e.ComplexityRoot.Character.Willpower(childComplexity), true
 
+	case "Item.abilities":
+		if e.ComplexityRoot.Item.Abilities == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Item.Abilities(childComplexity), true
+	case "Item.classifications":
+		if e.ComplexityRoot.Item.Classifications == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Item.Classifications(childComplexity), true
+	case "Item.code":
+		if e.ComplexityRoot.Item.Code == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Item.Code(childComplexity), true
+	case "Item.cost":
+		if e.ComplexityRoot.Item.Cost == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Item.Cost(childComplexity), true
+	case "Item.id":
+		if e.ComplexityRoot.Item.ID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Item.ID(childComplexity), true
+	case "Item.ink":
+		if e.ComplexityRoot.Item.Ink == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Item.Ink(childComplexity), true
+	case "Item.inkwell":
+		if e.ComplexityRoot.Item.Inkwell == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Item.Inkwell(childComplexity), true
+	case "Item.name":
+		if e.ComplexityRoot.Item.Name == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Item.Name(childComplexity), true
+	case "Item.number":
+		if e.ComplexityRoot.Item.Number == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Item.Number(childComplexity), true
+	case "Item.rarity":
+		if e.ComplexityRoot.Item.Rarity == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Item.Rarity(childComplexity), true
+	case "Item.set":
+		if e.ComplexityRoot.Item.Set == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Item.Set(childComplexity), true
+
 	case "Location.abilities":
 		if e.ComplexityRoot.Location.Abilities == nil {
 			break
@@ -455,6 +543,17 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 
 		return e.ComplexityRoot.Query.Characters(childComplexity, args["filter"].(*model.CharactersFilter)), true
 
+	case "Query.items":
+		if e.ComplexityRoot.Query.Items == nil {
+			break
+		}
+
+		args, err := ec.field_Query_items_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Query.Items(childComplexity, args["filter"].(*model.ItemsFilter)), true
 	case "Query.locations":
 		if e.ComplexityRoot.Query.Locations == nil {
 			break
@@ -480,6 +579,7 @@ func (e *executableSchema) Exec(ctx context.Context) graphql.ResponseHandler {
 			graphql.NewInputUnmarshaler("ActionsFilter", ec.unmarshalInputActionsFilter),
 			graphql.NewInputUnmarshaler("CardsFilter", ec.unmarshalInputCardsFilter),
 			graphql.NewInputUnmarshaler("CharactersFilter", ec.unmarshalInputCharactersFilter),
+			graphql.NewInputUnmarshaler("ItemsFilter", ec.unmarshalInputItemsFilter),
 			graphql.NewInputUnmarshaler("LocationsFilter", ec.unmarshalInputLocationsFilter),
 		)
 	}
@@ -637,6 +737,34 @@ func (ec *executionContext) childFields_Character(ctx context.Context, field gra
 		return ec.fieldContext_Character_number(ctx, field)
 	}
 	return nil, fmt.Errorf("no field named %q was found under type Character", field.Name)
+}
+
+func (ec *executionContext) childFields_Item(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "id":
+		return ec.fieldContext_Item_id(ctx, field)
+	case "code":
+		return ec.fieldContext_Item_code(ctx, field)
+	case "name":
+		return ec.fieldContext_Item_name(ctx, field)
+	case "cost":
+		return ec.fieldContext_Item_cost(ctx, field)
+	case "inkwell":
+		return ec.fieldContext_Item_inkwell(ctx, field)
+	case "ink":
+		return ec.fieldContext_Item_ink(ctx, field)
+	case "classifications":
+		return ec.fieldContext_Item_classifications(ctx, field)
+	case "abilities":
+		return ec.fieldContext_Item_abilities(ctx, field)
+	case "rarity":
+		return ec.fieldContext_Item_rarity(ctx, field)
+	case "set":
+		return ec.fieldContext_Item_set(ctx, field)
+	case "number":
+		return ec.fieldContext_Item_number(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type Item", field.Name)
 }
 
 func (ec *executionContext) childFields_Location(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
@@ -839,6 +967,20 @@ func (ec *executionContext) field_Query_characters_args(ctx context.Context, raw
 	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "filter",
 		func(ctx context.Context, v any) (*model.CharactersFilter, error) {
 			return ec.unmarshalOCharactersFilter2ᚖgithubᚗcomᚋtduong2049ᚋlorcanaᚑgraphqlᚋinternalᚋgraphᚋmodelᚐCharactersFilter(ctx, v)
+		})
+	if err != nil {
+		return nil, err
+	}
+	args["filter"] = arg0
+	return args, nil
+}
+
+func (ec *executionContext) field_Query_items_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
+	var err error
+	args := map[string]any{}
+	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "filter",
+		func(ctx context.Context, v any) (*model.ItemsFilter, error) {
+			return ec.unmarshalOItemsFilter2ᚖgithubᚗcomᚋtduong2049ᚋlorcanaᚑgraphqlᚋinternalᚋgraphᚋmodelᚐItemsFilter(ctx, v)
 		})
 	if err != nil {
 		return nil, err
@@ -1643,6 +1785,268 @@ func (ec *executionContext) fieldContext_Character_number(_ context.Context, fie
 	return graphql.NewScalarFieldContext("Character", field, false, false, "String")
 }
 
+func (ec *executionContext) _Item_id(ctx context.Context, field graphql.CollectedField, obj *model.Item) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Item_id(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.ID, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v uint) graphql.Marshaler {
+			return ec.marshalNID2uint(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Item_id(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("Item", field, false, false, "ID")
+}
+
+func (ec *executionContext) _Item_code(ctx context.Context, field graphql.CollectedField, obj *model.Item) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Item_code(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Code, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v string) graphql.Marshaler {
+			return ec.marshalNString2string(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Item_code(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("Item", field, false, false, "String")
+}
+
+func (ec *executionContext) _Item_name(ctx context.Context, field graphql.CollectedField, obj *model.Item) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Item_name(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Name, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v string) graphql.Marshaler {
+			return ec.marshalNString2string(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Item_name(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("Item", field, false, false, "String")
+}
+
+func (ec *executionContext) _Item_cost(ctx context.Context, field graphql.CollectedField, obj *model.Item) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Item_cost(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Cost, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v int32) graphql.Marshaler {
+			return ec.marshalNInt2int32(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Item_cost(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("Item", field, false, false, "Int")
+}
+
+func (ec *executionContext) _Item_inkwell(ctx context.Context, field graphql.CollectedField, obj *model.Item) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Item_inkwell(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Inkwell, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v bool) graphql.Marshaler {
+			return ec.marshalNBoolean2bool(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Item_inkwell(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("Item", field, false, false, "Boolean")
+}
+
+func (ec *executionContext) _Item_ink(ctx context.Context, field graphql.CollectedField, obj *model.Item) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Item_ink(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Ink, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v model.Ink) graphql.Marshaler {
+			return ec.marshalNInk2githubᚗcomᚋtduong2049ᚋlorcanaᚑgraphqlᚋinternalᚋgraphᚋmodelᚐInk(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Item_ink(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("Item", field, false, false, "Ink")
+}
+
+func (ec *executionContext) _Item_classifications(ctx context.Context, field graphql.CollectedField, obj *model.Item) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Item_classifications(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return ec.Resolvers.Item().Classifications(ctx, obj)
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v []model.Classification) graphql.Marshaler {
+			return ec.marshalNClassification2ᚕgithubᚗcomᚋtduong2049ᚋlorcanaᚑgraphqlᚋinternalᚋgraphᚋmodelᚐClassificationᚄ(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Item_classifications(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("Item", field, true, true, "Classification")
+}
+
+func (ec *executionContext) _Item_abilities(ctx context.Context, field graphql.CollectedField, obj *model.Item) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Item_abilities(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return ec.Resolvers.Item().Abilities(ctx, obj)
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v []*model.Ability) graphql.Marshaler {
+			return ec.marshalOAbility2ᚕᚖgithubᚗcomᚋtduong2049ᚋlorcanaᚑgraphqlᚋinternalᚋgraphᚋmodelᚐAbilityᚄ(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_Item_abilities(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Item",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_Ability(ctx, field)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Item_rarity(ctx context.Context, field graphql.CollectedField, obj *model.Item) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Item_rarity(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Rarity, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v model.Rarity) graphql.Marshaler {
+			return ec.marshalNRarity2githubᚗcomᚋtduong2049ᚋlorcanaᚑgraphqlᚋinternalᚋgraphᚋmodelᚐRarity(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Item_rarity(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("Item", field, false, false, "Rarity")
+}
+
+func (ec *executionContext) _Item_set(ctx context.Context, field graphql.CollectedField, obj *model.Item) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Item_set(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Set, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v int32) graphql.Marshaler {
+			return ec.marshalNInt2int32(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Item_set(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("Item", field, false, false, "Int")
+}
+
+func (ec *executionContext) _Item_number(ctx context.Context, field graphql.CollectedField, obj *model.Item) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Item_number(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Number, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v string) graphql.Marshaler {
+			return ec.marshalNString2string(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Item_number(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("Item", field, false, false, "String")
+}
+
 func (ec *executionContext) _Location_id(ctx context.Context, field graphql.CollectedField, obj *model.Location) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
@@ -2123,6 +2527,50 @@ func (ec *executionContext) fieldContext_Query_actions(ctx context.Context, fiel
 	}()
 	ctx = graphql.WithFieldContext(ctx, fc)
 	if fc.Args, err = ec.field_Query_actions_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Query_items(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Query_items(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			fc := graphql.GetFieldContext(ctx)
+			return ec.Resolvers.Query().Items(ctx, fc.Args["filter"].(*model.ItemsFilter))
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v []*model.Item) graphql.Marshaler {
+			return ec.marshalNItem2ᚕᚖgithubᚗcomᚋtduong2049ᚋlorcanaᚑgraphqlᚋinternalᚋgraphᚋmodelᚐItemᚄ(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Query_items(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Query",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_Item(ctx, field)
+		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field_Query_items_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
 		ec.Error(ctx, err)
 		return fc, err
 	}
@@ -3700,6 +4148,104 @@ func UnmarshalCharactersFilter(ctx context.Context, raw any) (model.CharactersFi
 	return out, err
 }
 
+func (ec *executionContext) unmarshalInputItemsFilter(ctx context.Context, obj any) (model.ItemsFilter, error) {
+	var it model.ItemsFilter
+	if obj == nil {
+		return it, nil
+	}
+
+	asMap := map[string]any{}
+	for k, v := range obj.(map[string]any) {
+		asMap[k] = v
+	}
+
+	fieldsInOrder := [...]string{"ids", "names", "costs", "inkwell", "inks", "classifications", "abilities", "rarities", "sets"}
+	for _, k := range fieldsInOrder {
+		v, ok := asMap[k]
+		if !ok {
+			continue
+		}
+		switch k {
+		case "ids":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("ids"))
+			data, err := ec.unmarshalOID2ᚕuintᚄ(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.Ids = data
+		case "names":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("names"))
+			data, err := ec.unmarshalOString2ᚕstringᚄ(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.Names = data
+		case "costs":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("costs"))
+			data, err := ec.unmarshalOInt2ᚕint32ᚄ(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.Costs = data
+		case "inkwell":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("inkwell"))
+			data, err := ec.unmarshalOBoolean2ᚖbool(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.Inkwell = data
+		case "inks":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("inks"))
+			data, err := ec.unmarshalOInk2ᚕgithubᚗcomᚋtduong2049ᚋlorcanaᚑgraphqlᚋinternalᚋgraphᚋmodelᚐInkᚄ(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.Inks = data
+		case "classifications":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("classifications"))
+			data, err := ec.unmarshalOClassification2ᚕgithubᚗcomᚋtduong2049ᚋlorcanaᚑgraphqlᚋinternalᚋgraphᚋmodelᚐClassificationᚄ(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.Classifications = data
+		case "abilities":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("abilities"))
+			data, err := ec.unmarshalOAbilitiesFilter2ᚖgithubᚗcomᚋtduong2049ᚋlorcanaᚑgraphqlᚋinternalᚋgraphᚋmodelᚐAbilitiesFilter(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.Abilities = data
+		case "rarities":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("rarities"))
+			data, err := ec.unmarshalORarity2ᚕgithubᚗcomᚋtduong2049ᚋlorcanaᚑgraphqlᚋinternalᚋgraphᚋmodelᚐRarityᚄ(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.Rarities = data
+		case "sets":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("sets"))
+			data, err := ec.unmarshalOInt2ᚕint32ᚄ(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.Sets = data
+		}
+	}
+	return it, nil
+}
+
+// UnmarshalItemsFilter unmarshals raw into the ItemsFilter input type, using the
+// unmarshaler bound to ctx's request. Call it from a resolver to decode an input
+// object that was not passed as a field argument.
+//
+// ctx must come from a gqlgen request; outside one there is no unmarshaler to use
+// and the returned error says so.
+func UnmarshalItemsFilter(ctx context.Context, raw any) (model.ItemsFilter, error) {
+	var out model.ItemsFilter
+	err := graphql.UnmarshalNamedInputFromContext(ctx, "ItemsFilter", raw, &out)
+	return out, err
+}
+
 func (ec *executionContext) unmarshalInputLocationsFilter(ctx context.Context, obj any) (model.LocationsFilter, error) {
 	var it model.LocationsFilter
 	if obj == nil {
@@ -3834,6 +4380,13 @@ func (ec *executionContext) _Card(ctx context.Context, sel ast.SelectionSet, obj
 			return graphql.Null
 		}
 		return ec._Location(ctx, sel, obj)
+	case model.Item:
+		return ec._Item(ctx, sel, &obj)
+	case *model.Item:
+		if obj == nil {
+			return graphql.Null
+		}
+		return ec._Item(ctx, sel, obj)
 	case model.Character:
 		return ec._Character(ctx, sel, &obj)
 	case *model.Character:
@@ -4099,6 +4652,91 @@ func (ec *executionContext) _Character(ctx context.Context, sel ast.SelectionSet
 	return out
 }
 
+var itemImplementors = []string{"Item", "Card"}
+
+func (ec *executionContext) _Item(ctx context.Context, sel ast.SelectionSet, obj *model.Item) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, itemImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := graphql.NewDeferredGroup(ctx)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("Item")
+		case "id":
+			out.Values[i] = ec._Item_id(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				atomic.AddUint32(&out.Invalids, 1)
+			}
+		case "code":
+			out.Values[i] = ec._Item_code(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				atomic.AddUint32(&out.Invalids, 1)
+			}
+		case "name":
+			out.Values[i] = ec._Item_name(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				atomic.AddUint32(&out.Invalids, 1)
+			}
+		case "cost":
+			out.Values[i] = ec._Item_cost(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				atomic.AddUint32(&out.Invalids, 1)
+			}
+		case "inkwell":
+			out.Values[i] = ec._Item_inkwell(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				atomic.AddUint32(&out.Invalids, 1)
+			}
+		case "ink":
+			out.Values[i] = ec._Item_ink(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				atomic.AddUint32(&out.Invalids, 1)
+			}
+		case "classifications":
+			out.ResolveConcurrently(ec.OperationContext, &deferred, i,
+				true, true,
+				func(ctx context.Context) graphql.Marshaler {
+					return ec._Item_classifications(ctx, field, obj)
+				})
+		case "abilities":
+			out.ResolveConcurrently(ec.OperationContext, &deferred, i,
+				true, false,
+				func(ctx context.Context) graphql.Marshaler {
+					return ec._Item_abilities(ctx, field, obj)
+				})
+		case "rarity":
+			out.Values[i] = ec._Item_rarity(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				atomic.AddUint32(&out.Invalids, 1)
+			}
+		case "set":
+			out.Values[i] = ec._Item_set(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				atomic.AddUint32(&out.Invalids, 1)
+			}
+		case "number":
+			out.Values[i] = ec._Item_number(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				atomic.AddUint32(&out.Invalids, 1)
+			}
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
+	}
+
+	return out
+}
+
 var locationImplementors = []string{"Location", "Card"}
 
 func (ec *executionContext) _Location(ctx context.Context, sel ast.SelectionSet, obj *model.Location) graphql.Marshaler {
@@ -4240,6 +4878,12 @@ func (ec *executionContext) _Query(ctx context.Context, sel ast.SelectionSet) gr
 				true, true,
 				func(ctx context.Context) graphql.Marshaler {
 					return ec._Query_actions(ctx, field)
+				})
+		case "items":
+			out.ResolveRootConcurrently(innerCtx, ec.OperationContext, i,
+				true, true,
+				func(ctx context.Context) graphql.Marshaler {
+					return ec._Query_items(ctx, field)
 				})
 		case "locations":
 			out.ResolveRootConcurrently(innerCtx, ec.OperationContext, i,
@@ -4812,6 +5456,30 @@ func (ec *executionContext) marshalNInt2int32(ctx context.Context, sel ast.Selec
 	return res
 }
 
+func (ec *executionContext) marshalNItem2ᚕᚖgithubᚗcomᚋtduong2049ᚋlorcanaᚑgraphqlᚋinternalᚋgraphᚋmodelᚐItemᚄ(ctx context.Context, sel ast.SelectionSet, v []*model.Item) graphql.Marshaler {
+	ret := graphql.MarshalSliceConcurrently(ctx, len(v), 0, false, func(ctx context.Context, i int) graphql.Marshaler {
+		fc := graphql.GetFieldContext(ctx)
+		fc.Result = &v[i]
+		return ec.marshalNItem2ᚖgithubᚗcomᚋtduong2049ᚋlorcanaᚑgraphqlᚋinternalᚋgraphᚋmodelᚐItem(ctx, sel, v[i])
+	})
+
+	for _, e := range ret {
+		if e == graphql.Null {
+			return graphql.Null
+		}
+	}
+
+	return ret
+}
+
+func (ec *executionContext) marshalNItem2ᚖgithubᚗcomᚋtduong2049ᚋlorcanaᚑgraphqlᚋinternalᚋgraphᚋmodelᚐItem(ctx context.Context, sel ast.SelectionSet, v *model.Item) graphql.Marshaler {
+	if v == nil {
+		graphql.AddInvalidNullError(ctx, "Item!")
+		return graphql.Null
+	}
+	return ec._Item(ctx, sel, v)
+}
+
 func (ec *executionContext) marshalNLocation2ᚕᚖgithubᚗcomᚋtduong2049ᚋlorcanaᚑgraphqlᚋinternalᚋgraphᚋmodelᚐLocationᚄ(ctx context.Context, sel ast.SelectionSet, v []*model.Location) graphql.Marshaler {
 	ret := graphql.MarshalSliceConcurrently(ctx, len(v), 0, false, func(ctx context.Context, i int) graphql.Marshaler {
 		fc := graphql.GetFieldContext(ctx)
@@ -5223,6 +5891,14 @@ func (ec *executionContext) marshalOInt2ᚕint32ᚄ(ctx context.Context, sel ast
 	}
 
 	return ret
+}
+
+func (ec *executionContext) unmarshalOItemsFilter2ᚖgithubᚗcomᚋtduong2049ᚋlorcanaᚑgraphqlᚋinternalᚋgraphᚋmodelᚐItemsFilter(ctx context.Context, v any) (*model.ItemsFilter, error) {
+	if v == nil {
+		return nil, nil
+	}
+	res, err := ec.unmarshalInputItemsFilter(ctx, v)
+	return &res, graphql.ErrorOnPath(ctx, err)
 }
 
 func (ec *executionContext) unmarshalOLocationsFilter2ᚖgithubᚗcomᚋtduong2049ᚋlorcanaᚑgraphqlᚋinternalᚋgraphᚋmodelᚐLocationsFilter(ctx context.Context, v any) (*model.LocationsFilter, error) {

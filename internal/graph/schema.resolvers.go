@@ -32,6 +32,16 @@ func (r *characterResolver) Abilities(ctx context.Context, obj *model.Character)
 }
 
 // Classifications is the resolver for the classifications field.
+func (r *itemResolver) Classifications(ctx context.Context, obj *model.Item) ([]model.Classification, error) {
+	return r.Service.GetItemClassifications(ctx, obj.ID)
+}
+
+// Abilities is the resolver for the abilities field.
+func (r *itemResolver) Abilities(ctx context.Context, obj *model.Item) ([]*model.Ability, error) {
+	return r.Service.GetItemAbilities(ctx, obj.ID)
+}
+
+// Classifications is the resolver for the classifications field.
 func (r *locationResolver) Classifications(ctx context.Context, obj *model.Location) ([]model.Classification, error) {
 	return r.Service.GetLocationClassifications(ctx, obj.ID)
 }
@@ -56,6 +66,11 @@ func (r *queryResolver) Actions(ctx context.Context, filter *model.ActionsFilter
 	return r.Service.GetActions(ctx, filter)
 }
 
+// Items is the resolver for the items field.
+func (r *queryResolver) Items(ctx context.Context, filter *model.ItemsFilter) ([]*model.Item, error) {
+	return r.Service.GetItems(ctx, filter)
+}
+
 // Locations is the resolver for the locations field.
 func (r *queryResolver) Locations(ctx context.Context, filter *model.LocationsFilter) ([]*model.Location, error) {
 	return r.Service.GetLocations(ctx, filter)
@@ -67,6 +82,9 @@ func (r *Resolver) Action() ActionResolver { return &actionResolver{r} }
 // Character returns CharacterResolver implementation.
 func (r *Resolver) Character() CharacterResolver { return &characterResolver{r} }
 
+// Item returns ItemResolver implementation.
+func (r *Resolver) Item() ItemResolver { return &itemResolver{r} }
+
 // Location returns LocationResolver implementation.
 func (r *Resolver) Location() LocationResolver { return &locationResolver{r} }
 
@@ -76,6 +94,7 @@ func (r *Resolver) Query() QueryResolver { return &queryResolver{r} }
 type (
 	actionResolver    struct{ *Resolver }
 	characterResolver struct{ *Resolver }
+	itemResolver      struct{ *Resolver }
 	locationResolver  struct{ *Resolver }
 	queryResolver     struct{ *Resolver }
 )

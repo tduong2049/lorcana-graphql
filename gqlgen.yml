@@ -207,6 +207,12 @@ models:
         resolver: true
       abilities:
         resolver: true
+  Item:
+    fields:
+      classifications:
+        resolver: true
+      abilities:
+        resolver: true
   Location:
     fields:
       classifications:
