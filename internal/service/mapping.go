@@ -23,3 +23,17 @@ func toGraphActions(dbActions []*db.Action) []*model.Action {
 
 	return graphActions
 }
+
+func toGraphAbilities(dbAbilities []*db.Ability) []*model.Ability {
+	graphAbilities := make([]*model.Ability, len(dbAbilities))
+	for i := range dbAbilities {
+		graphAbilities[i] = &model.Ability{
+			ID:      dbAbilities[i].ID,
+			Name:    dbAbilities[i].Name,
+			Effect:  dbAbilities[i].Effect,
+			Keyword: dbAbilities[i].Keyword,
+		}
+	}
+
+	return graphAbilities
+}

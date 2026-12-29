@@ -21,14 +21,12 @@ func (svc *Service) GetActions(ctx context.Context, filter *model.ActionsFilter)
 
 func (svc *Service) GetActionClassifications(ctx context.Context, actionID uint) ([]model.Classification, error) {
 	var actionClassifications []*db.ActionClassification
-	result := svc.db.
+	if err := svc.db.
 		WithContext(ctx).
-		Order("classifications desc").
+		Order("classification").
 		Where("action_id = ?", actionID).
-		Find(&actionClassifications)
-
-	if result.Error != nil {
-		return nil, fmt.Errorf("failed to get action classifications: %w", result.Error)
+		Find(&actionClassifications).Error; err != nil {
+		return nil, fmt.Errorf("failed to get action's classifications: %w", err)
 	}
 
 	classifications := make([]model.Classification, len(actionClassifications))
@@ -40,5 +38,16 @@ func (svc *Service) GetActionClassifications(ctx context.Context, actionID uint)
 }
 
 func (svc *Service) GetActionAbilities(ctx context.Context, actionID uint) ([]*model.Ability, error) {
-	return nil, ErrNotImplemented
+	action := db.Action{ID: actionID}
+	var abilities []*db.Ability
+	if err := svc.db.
+		WithContext(ctx).
+		Model(&action).
+		Order("abilities.id").
+		Association("Abilities").
+		Find(&abilities); err != nil {
+		return nil, fmt.Errorf("failed to get action's abilities: %w", err)
+	}
+
+	return toGraphAbilities(abilities), nil
 }
