@@ -2,7 +2,9 @@ package service
 
 import (
 	"context"
+	"fmt"
 
+	"github.com/tduong2049/lorcana-graphql/internal/db"
 	"github.com/tduong2049/lorcana-graphql/internal/graph/model"
 )
 
@@ -10,10 +12,24 @@ func (svc *Service) GetItems(ctx context.Context, filter *model.ItemsFilter) ([]
 	return nil, ErrNotImplemented
 }
 
-func (s *Service) GetItemClassifications(ctx context.Context, itemID uint) ([]model.Classification, error) {
-	return nil, ErrNotImplemented
+func (svc *Service) GetItemClassifications(ctx context.Context, itemID uint) ([]model.Classification, error) {
+	var itemClassifications []*db.ItemClassification
+	if err := svc.db.
+		WithContext(ctx).
+		Order("classification").
+		Where("item_id = ?", itemID).
+		Find(&itemClassifications).Error; err != nil {
+		return nil, fmt.Errorf("failed to get item's classifications: %w", err)
+	}
+
+	classifications := make([]model.Classification, len(itemClassifications))
+	for i := range itemClassifications {
+		classifications[i] = itemClassifications[i].Classification
+	}
+
+	return classifications, nil
 }
 
-func (s *Service) GetItemAbilities(ctx context.Context, itemID uint) ([]*model.Ability, error) {
+func (svc *Service) GetItemAbilities(ctx context.Context, itemID uint) ([]*model.Ability, error) {
 	return nil, ErrNotImplemented
 }
