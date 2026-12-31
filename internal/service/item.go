@@ -9,7 +9,15 @@ import (
 )
 
 func (svc *Service) GetItems(ctx context.Context, filter *model.ItemsFilter) ([]*model.Item, error) {
-	return nil, ErrNotImplemented
+	var items []*db.Item
+	query := svc.buildItemsQuery(ctx, filter)
+	if err := query.
+		Order("items.set, items.number").
+		Find(&items).Error; err != nil {
+		return nil, fmt.Errorf("failed to get items: %w", err)
+	}
+
+	return toGraphItems(items), nil
 }
 
 func (svc *Service) GetItemClassifications(ctx context.Context, itemID uint) ([]model.Classification, error) {

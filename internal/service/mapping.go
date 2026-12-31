@@ -47,6 +47,48 @@ func toGraphActions(dbActions []*db.Action) []*model.Action {
 	return graphActions
 }
 
+func toGraphItems(dbItems []*db.Item) []*model.Item {
+	graphItems := make([]*model.Item, len(dbItems))
+	for i := range dbItems {
+		graphItems[i] = &model.Item{
+			ID:      dbItems[i].ID,
+			Code:    dbItems[i].Code,
+			Name:    dbItems[i].Name,
+			Cost:    int32(dbItems[i].Cost),
+			Inkwell: dbItems[i].Inkwell,
+			Ink:     dbItems[i].Ink,
+			Rarity:  dbItems[i].Rarity,
+			Set:     int32(dbItems[i].Set),
+			Number:  int32(dbItems[i].Number),
+		}
+	}
+
+	return graphItems
+}
+
+func toGraphLocations(dbLocations []*db.Location) []*model.Location {
+	graphLocations := make([]*model.Location, len(dbLocations))
+	for i := range dbLocations {
+		graphLocations[i] = &model.Location{
+			ID:        dbLocations[i].ID,
+			Code:      dbLocations[i].Code,
+			Name:      dbLocations[i].Name,
+			Version:   dbLocations[i].Version,
+			Cost:      int32(dbLocations[i].Cost),
+			Inkwell:   dbLocations[i].Inkwell,
+			Ink:       dbLocations[i].Ink,
+			Willpower: int32(graphLocations[i].Willpower),
+			LoreValue: int32(graphLocations[i].LoreValue),
+			MoveCost:  int32(graphLocations[i].MoveCost),
+			Rarity:    dbLocations[i].Rarity,
+			Set:       int32(dbLocations[i].Set),
+			Number:    int32(dbLocations[i].Number),
+		}
+	}
+
+	return graphLocations
+}
+
 func toGraphAbilities(dbAbilities []*db.Ability) []*model.Ability {
 	graphAbilities := make([]*model.Ability, len(dbAbilities))
 	for i := range dbAbilities {

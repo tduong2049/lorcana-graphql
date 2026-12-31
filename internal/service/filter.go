@@ -152,6 +152,70 @@ func (svc *Service) buildActionsQuery(ctx context.Context, filter *model.Actions
 	return tx
 }
 
+func (svc *Service) buildItemsQuery(ctx context.Context, filter *model.ItemsFilter) *gorm.DB {
+	tx := svc.db.WithContext(ctx)
+	if filter == nil {
+		return tx
+	}
+
+	if len(filter.Ids) > 0 {
+		tx = tx.Where("items.id IN ?", filter.Ids)
+	}
+
+	if len(filter.Names) > 0 {
+		tx = tx.Where("items.name IN ?", filter.Names)
+	}
+
+	if len(filter.Costs) > 0 {
+		tx = tx.Where("items.cost IN ?", filter.Costs)
+	}
+
+	if filter.Inkwell != nil {
+		tx = tx.Where("items.inkwell = ?", *filter.Inkwell)
+	}
+
+	if len(filter.Inks) > 0 {
+		tx = tx.Where("items.ink IN ?", filter.Inks)
+	}
+
+	if len(filter.Rarities) > 0 {
+		tx = tx.Where("items.rarity IN ?", filter.Rarities)
+	}
+
+	if len(filter.Sets) > 0 {
+		tx = tx.Where("items.set IN ?", filter.Sets)
+	}
+
+	if len(filter.Classifications) > 0 {
+		// Subquery that will return ids of items associated with the
+		// matching classifications
+		itemIDsSubQuery := svc.db.
+			Model(&db.ItemClassification{}).
+			Select("item_id").
+			Where("classification IN ?", filter.Classifications)
+
+		tx = tx.Where("items.id IN (?)", itemIDsSubQuery)
+	}
+
+	if filter.Abilities != nil {
+		// Subquery that will return ids of filtered abilities
+		abilityIDsSubQuery := svc.buildAbilitiesQuery(ctx, filter.Abilities).
+			Model(&db.Ability{}).
+			Select("abilities.id")
+
+		// Subquery that will return ids of items associated with the
+		// matching abilities.
+		itemIDsSubQuery := svc.db.
+			Table("item_abilities").
+			Select("item_id").
+			Where("ability_id IN (?)", abilityIDsSubQuery)
+
+		tx = tx.Where("items.id IN (?)", itemIDsSubQuery)
+	}
+
+	return tx
+}
+
 func (svc *Service) buildAbilitiesQuery(ctx context.Context, filter *model.AbilitiesFilter) *gorm.DB {
 	tx := svc.db.WithContext(ctx)
 	if filter == nil {
