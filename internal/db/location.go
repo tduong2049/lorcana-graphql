@@ -17,7 +17,7 @@ type Location struct {
 	MoveCost  uint         `gorm:"not null;check:move_cost >= 0"`
 	Rarity    model.Rarity `gorm:"not null"`
 	Set       uint         `gorm:"not null;check:set > 0;uniqueIndex:idx_locations_set_number"`
-	Number    string       `gorm:"not null;uniqueIndex:idx_locations_set_number"`
+	Number    uint         `gorm:"not null;check:number > 0;uniqueIndex:idx_locations_set_number"`
 
 	Classifications []LocationClassification `gorm:"constraint:OnDelete:CASCADE"`
 	Abilities       []Ability                `gorm:"many2many:location_abilities"`

@@ -13,7 +13,7 @@ type Action struct {
 	Ink     model.Ink    `gorm:"not null"`
 	Rarity  model.Rarity `gorm:"not null"`
 	Set     uint         `gorm:"not null;check:set > 0;uniqueIndex:idx_actions_set_number"`
-	Number  string       `gorm:"not null;uniqueIndex:idx_actions_set_number"`
+	Number  uint         `gorm:"not null;check:number > 0;uniqueIndex:idx_actions_set_number"`
 
 	Classifications []ActionClassification `gorm:"constraint:OnDelete:CASCADE"`
 	Abilities       []Ability              `gorm:"many2many:action_abilities"`

@@ -11,9 +11,10 @@ import (
 func (svc *Service) GetActions(ctx context.Context, filter *model.ActionsFilter) ([]*model.Action, error) {
 	var actions []*db.Action
 	query := svc.buildActionsQuery(ctx, filter)
-	result := query.Find(&actions)
-	if result.Error != nil {
-		return nil, fmt.Errorf("failed to get actions: %w", result.Error)
+	if err := query.
+		Order("actions.set, actions.number").
+		Find(&actions).Error; err != nil {
+		return nil, fmt.Errorf("failed to get actions: %w", err)
 	}
 
 	return toGraphActions(actions), nil

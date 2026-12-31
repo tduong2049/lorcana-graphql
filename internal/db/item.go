@@ -13,7 +13,7 @@ type Item struct {
 	Ink     model.Ink    `gorm:"not null"`
 	Rarity  model.Rarity `gorm:"not null"`
 	Set     uint         `gorm:"not null;check:set > 0;uniqueIndex:idx_items_set_number"`
-	Number  string       `gorm:"not null;uniqueIndex:idx_items_set_number"`
+	Number  uint         `gorm:"not null;check:number > 0;uniqueIndex:idx_items_set_number"`
 
 	Classifications []ItemClassification `gorm:"constraint:OnDelete:CASCADE"`
 	Abilities       []Ability            `gorm:"many2many:item_abilities"`

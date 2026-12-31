@@ -21,7 +21,7 @@ type Card interface {
 	GetAbilities() []*Ability
 	GetRarity() Rarity
 	GetSet() int32
-	GetNumber() string
+	GetNumber() int32
 }
 
 type AbilitiesFilter struct {
@@ -49,7 +49,7 @@ type Action struct {
 	Abilities       []*Ability       `json:"abilities,omitempty"`
 	Rarity          Rarity           `json:"rarity"`
 	Set             int32            `json:"set"`
-	Number          string           `json:"number"`
+	Number          int32            `json:"number"`
 }
 
 func (Action) IsCard()               {}
@@ -81,7 +81,7 @@ func (this Action) GetAbilities() []*Ability {
 }
 func (this Action) GetRarity() Rarity { return this.Rarity }
 func (this Action) GetSet() int32     { return this.Set }
-func (this Action) GetNumber() string { return this.Number }
+func (this Action) GetNumber() int32  { return this.Number }
 
 type ActionsFilter struct {
 	Ids             []uint           `json:"ids,omitempty"`
@@ -121,7 +121,7 @@ type Character struct {
 	Abilities       []*Ability       `json:"abilities,omitempty"`
 	Rarity          Rarity           `json:"rarity"`
 	Set             int32            `json:"set"`
-	Number          string           `json:"number"`
+	Number          int32            `json:"number"`
 }
 
 func (Character) IsCard()               {}
@@ -153,7 +153,7 @@ func (this Character) GetAbilities() []*Ability {
 }
 func (this Character) GetRarity() Rarity { return this.Rarity }
 func (this Character) GetSet() int32     { return this.Set }
-func (this Character) GetNumber() string { return this.Number }
+func (this Character) GetNumber() int32  { return this.Number }
 
 type CharactersFilter struct {
 	Ids             []uint           `json:"ids,omitempty"`
@@ -182,7 +182,7 @@ type Item struct {
 	Abilities       []*Ability       `json:"abilities,omitempty"`
 	Rarity          Rarity           `json:"rarity"`
 	Set             int32            `json:"set"`
-	Number          string           `json:"number"`
+	Number          int32            `json:"number"`
 }
 
 func (Item) IsCard()               {}
@@ -214,7 +214,7 @@ func (this Item) GetAbilities() []*Ability {
 }
 func (this Item) GetRarity() Rarity { return this.Rarity }
 func (this Item) GetSet() int32     { return this.Set }
-func (this Item) GetNumber() string { return this.Number }
+func (this Item) GetNumber() int32  { return this.Number }
 
 type ItemsFilter struct {
 	Ids             []uint           `json:"ids,omitempty"`
@@ -243,7 +243,7 @@ type Location struct {
 	Abilities       []*Ability       `json:"abilities,omitempty"`
 	Rarity          Rarity           `json:"rarity"`
 	Set             int32            `json:"set"`
-	Number          string           `json:"number"`
+	Number          int32            `json:"number"`
 }
 
 func (Location) IsCard()               {}
@@ -275,7 +275,7 @@ func (this Location) GetAbilities() []*Ability {
 }
 func (this Location) GetRarity() Rarity { return this.Rarity }
 func (this Location) GetSet() int32     { return this.Set }
-func (this Location) GetNumber() string { return this.Number }
+func (this Location) GetNumber() int32  { return this.Number }
 
 type LocationsFilter struct {
 	Ids             []uint           `json:"ids,omitempty"`
