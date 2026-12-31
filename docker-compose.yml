@@ -1,4 +1,19 @@
 services:
+  lorcana-graphql:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: lorcana-graphql
+    environment:
+      - PORT=1937
+      - POSTGRES_URL=postgres://postgres:postgres@postgres:5432/lorcana?sslmode=disable
+    ports:
+      - "1937:1937"
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+
   postgres:
     image: postgres:14
     container_name: postgres
@@ -7,7 +22,7 @@ services:
       POSTGRES_PASSWORD: postgres
       POSTGRES_DB: lorcana
     ports:
-      - 5432:5432
+      - "5432:5432"
     volumes:
       - postgres-data:/var/lib/postgresql/data
     restart: unless-stopped
