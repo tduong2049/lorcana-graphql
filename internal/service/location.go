@@ -31,5 +31,16 @@ func (svc *Service) GetLocationClassifications(ctx context.Context, locationID u
 }
 
 func (svc *Service) GetLocationAbilities(ctx context.Context, locationID uint) ([]*model.Ability, error) {
-	return nil, ErrNotImplemented
+	location := db.Location{ID: locationID}
+	var abilities []*db.Ability
+	if err := svc.db.
+		WithContext(ctx).
+		Model(&location).
+		Order("abilities.id").
+		Association("Abilities").
+		Find(&abilities); err != nil {
+		return nil, fmt.Errorf("failed to get location's abilities: %w", err)
+	}
+
+	return toGraphAbilities(abilities), nil
 }

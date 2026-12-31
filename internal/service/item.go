@@ -31,5 +31,16 @@ func (svc *Service) GetItemClassifications(ctx context.Context, itemID uint) ([]
 }
 
 func (svc *Service) GetItemAbilities(ctx context.Context, itemID uint) ([]*model.Ability, error) {
-	return nil, ErrNotImplemented
+	item := db.Item{ID: itemID}
+	var abilities []*db.Ability
+	if err := svc.db.
+		WithContext(ctx).
+		Model(&item).
+		Order("abilities.id").
+		Association("Abilities").
+		Find(&abilities); err != nil {
+		return nil, fmt.Errorf("failed to get item's abilities: %w", err)
+	}
+
+	return toGraphAbilities(abilities), nil
 }
