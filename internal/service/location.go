@@ -9,7 +9,15 @@ import (
 )
 
 func (svc *Service) GetLocations(ctx context.Context, filter *model.LocationsFilter) ([]*model.Location, error) {
-	return nil, ErrNotImplemented
+	var locations []*db.Location
+	query := svc.buildLocationsQuery(ctx, filter)
+	if err := query.
+		Order("locations.set, locations.number").
+		Find(&locations).Error; err != nil {
+		return nil, fmt.Errorf("failed to get locations: %w", err)
+	}
+
+	return toGraphLocations(locations), nil
 }
 
 func (svc *Service) GetLocationClassifications(ctx context.Context, locationID uint) ([]model.Classification, error) {

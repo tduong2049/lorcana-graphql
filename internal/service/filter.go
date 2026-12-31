@@ -216,6 +216,82 @@ func (svc *Service) buildItemsQuery(ctx context.Context, filter *model.ItemsFilt
 	return tx
 }
 
+func (svc *Service) buildLocationsQuery(ctx context.Context, filter *model.LocationsFilter) *gorm.DB {
+	tx := svc.db.WithContext(ctx)
+	if filter == nil {
+		return tx
+	}
+
+	if len(filter.Ids) > 0 {
+		tx = tx.Where("locations.id IN ?", filter.Ids)
+	}
+
+	if len(filter.Names) > 0 {
+		tx = tx.Where("locations.name IN ?", filter.Names)
+	}
+
+	if len(filter.Costs) > 0 {
+		tx = tx.Where("locations.cost IN ?", filter.Costs)
+	}
+
+	if filter.Inkwell != nil {
+		tx = tx.Where("locations.inkwell = ?", *filter.Inkwell)
+	}
+
+	if len(filter.Inks) > 0 {
+		tx = tx.Where("locations.ink IN ?", filter.Inks)
+	}
+
+	if len(filter.Rarities) > 0 {
+		tx = tx.Where("locations.rarity IN ?", filter.Rarities)
+	}
+
+	if len(filter.Sets) > 0 {
+		tx = tx.Where("locations.set IN ?", filter.Sets)
+	}
+
+	if len(filter.Willpower) > 0 {
+		tx = tx.Where("locations.willpower IN ?", filter.Willpower)
+	}
+
+	if len(filter.LoreValues) > 0 {
+		tx = tx.Where("locations.lore_value IN ?", filter.LoreValues)
+	}
+
+	if len(filter.MoveCosts) > 0 {
+		tx = tx.Where("locations.move_cost IN ?", filter.MoveCosts)
+	}
+
+	if len(filter.Classifications) > 0 {
+		// Subquery that will return ids of locations associated with the
+		// matching classifications
+		locationIDsSubQuery := svc.db.
+			Model(&db.LocationClassification{}).
+			Select("location_id").
+			Where("classification IN ?", filter.Classifications)
+
+		tx = tx.Where("locations.id IN (?)", locationIDsSubQuery)
+	}
+
+	if filter.Abilities != nil {
+		// Subquery that will return ids of filtered abilities
+		abilityIDsSubQuery := svc.buildAbilitiesQuery(ctx, filter.Abilities).
+			Model(&db.Ability{}).
+			Select("abilities.id")
+
+		// Subquery that will return ids of locations associated with the
+		// matching abilities.
+		locationIDsSubQuery := svc.db.
+			Table("location_abilities").
+			Select("location_id").
+			Where("ability_id IN (?)", abilityIDsSubQuery)
+
+		tx = tx.Where("locations.id IN (?)", locationIDsSubQuery)
+	}
+
+	return tx
+}
+
 func (svc *Service) buildAbilitiesQuery(ctx context.Context, filter *model.AbilitiesFilter) *gorm.DB {
 	tx := svc.db.WithContext(ctx)
 	if filter == nil {
